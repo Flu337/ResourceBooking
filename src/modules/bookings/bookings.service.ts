@@ -15,6 +15,7 @@ import {
   ValidationError,
 } from '../../utils/errors.js';
 import { buildPaginationMeta } from '../../utils/pagination.js';
+import { buildBookingIcs } from '../calendar/calendar-ics.js';
 import { calendarSyncService } from '../calendar/calendar-sync.service.js';
 import { notificationsService } from '../notifications/notifications.service.js';
 import { resourcesRepository } from '../resources/resources.repository.js';
@@ -253,6 +254,14 @@ export const bookingsService = {
 
   async getById(actor: AuthenticatedUser, id: string) {
     return presentBooking(await findViewableBooking(actor, id));
+  },
+
+  async getCalendarFile(actor: AuthenticatedUser, id: string) {
+    const booking = await findViewableBooking(actor, id);
+    return {
+      filename: `booking-${booking.id}.ics`,
+      content: buildBookingIcs(presentBooking(booking)),
+    };
   },
 
   async update(actor: AuthenticatedUser, id: string, input: UpdateBookingInput) {

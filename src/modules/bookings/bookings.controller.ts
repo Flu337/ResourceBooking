@@ -47,6 +47,16 @@ export const bookingsController = {
     sendSuccess(res, await bookingsService.getById(actor, id));
   },
 
+  async getCalendarFile(req: Request, res: Response): Promise<void> {
+    const actor = requireUser(req);
+    const { id } = getValidated<{ id: string }>(req, 'params');
+    const file = await bookingsService.getCalendarFile(actor, id);
+    res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${file.filename}"`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(200).send(file.content);
+  },
+
   async update(req: Request, res: Response): Promise<void> {
     const actor = requireUser(req);
     const { id } = getValidated<{ id: string }>(req, 'params');

@@ -32,6 +32,11 @@ bookingsRouter.get(
 
 bookingsRouter.post('/', validate({ body: createBookingSchema }), bookingsController.create);
 bookingsRouter.get('/:id', validate({ params: bookingIdParamSchema }), bookingsController.getById);
+bookingsRouter.get(
+  '/:id/calendar.ics',
+  validate({ params: bookingIdParamSchema }),
+  bookingsController.getCalendarFile,
+);
 bookingsRouter.patch(
   '/:id',
   validate({ params: bookingIdParamSchema, body: updateBookingSchema }),

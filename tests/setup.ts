@@ -1,3 +1,5 @@
+import os from 'node:os';
+import path from 'node:path';
 import { config as loadEnv } from 'dotenv';
 
 loadEnv({ path: '.env.test' });
@@ -9,3 +11,4 @@ if (!testDatabaseUrl) {
 
 process.env.NODE_ENV = 'test';
 process.env.DATABASE_URL = testDatabaseUrl;
+process.env.CALENDAR_STORAGE_DIR = path.join(os.tmpdir(), 'resourcebooking-test-calendars');

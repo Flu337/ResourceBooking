@@ -24,3 +24,6 @@ Thumbs.db
 # Prisma local artifacts
 prisma/*.db
 prisma/*.db-journal
+
+# Generated calendar files
+storage/

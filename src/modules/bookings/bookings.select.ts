@@ -1,4 +1,6 @@
 import type { Prisma } from '@prisma/client';
+import { env } from '../../config/env.js';
+import { buildBookingCalendarLinks } from '../calendar/calendar-ics.js';
 import { userSummarySelect } from '../users/users.select.js';
 
 export const bookingSelect = {
@@ -64,7 +66,7 @@ export function presentBooking(booking: BookingRecord) {
   const { managers: _managers, deletedAt, ...resourceRest } = resource;
   void _managers;
 
-  return {
+  const presented = {
     ...rest,
     durationMinutes: Math.round((booking.endAt.getTime() - booking.startAt.getTime()) / 60_000),
     resource: {
@@ -76,6 +78,11 @@ export function presentBooking(booking: BookingRecord) {
       ...participant.user,
       addedAt: participant.addedAt,
     })),
+  };
+
+  return {
+    ...presented,
+    calendar: buildBookingCalendarLinks(presented, env.APP_BASE_URL),
   };
 }
 

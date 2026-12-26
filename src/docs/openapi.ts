@@ -328,6 +328,28 @@ export const openApiDocument: Record<string, unknown> = {
           },
         ],
       },
+      BookingCalendarLinks: {
+        type: 'object',
+        required: ['icsUrl', 'googleUrl', 'outlookUrl'],
+        properties: {
+          icsUrl: {
+            type: 'string',
+            format: 'uri',
+            description:
+              'Ссылка на скачивание файла события .ics (требуется заголовок Authorization)',
+          },
+          googleUrl: {
+            type: 'string',
+            format: 'uri',
+            description: 'Ссылка «Добавить в Google Календарь»',
+          },
+          outlookUrl: {
+            type: 'string',
+            format: 'uri',
+            description: 'Ссылка «Добавить в Outlook»',
+          },
+        },
+      },
       Booking: {
         type: 'object',
         properties: {
@@ -363,6 +385,7 @@ export const openApiDocument: Record<string, unknown> = {
           cancelledBy: { allOf: [schemaRef('UserSummary')], nullable: true },
           createdAt: dateTimeString,
           updatedAt: dateTimeString,
+          calendar: schemaRef('BookingCalendarLinks'),
         },
       },
       Notification: {
@@ -1163,6 +1186,28 @@ export const openApiDocument: Record<string, unknown> = {
           404: errorResponses[404],
           409: errorResponses[409],
           422: errorResponses[422],
+        },
+      },
+    },
+    '/bookings/{id}/calendar.ics': {
+      get: {
+        tags: ['Bookings'],
+        summary: 'Файл события .ics для бронирования',
+        description:
+          'Возвращает файл iCalendar (RFC 5545) с событием бронирования. Доступен тем же пользователям, что и GET /bookings/{id}. Файл синхронизируется после создания и изменения бронирования и удаляется после отмены. Ссылки на скачивание и добавление события во внешний календарь также содержатся в поле calendar каждого бронирования.',
+        parameters: [idParameter],
+        responses: {
+          200: {
+            description: 'Файл календаря',
+            content: {
+              'text/calendar': {
+                schema: { type: 'string' },
+                example: 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\n...\r\nEND:VCALENDAR\r\n',
+              },
+            },
+          },
+          401: errorResponses[401],
+          404: errorResponses[404],
         },
       },
     },

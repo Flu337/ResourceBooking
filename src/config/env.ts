@@ -32,6 +32,8 @@ const envSchema = z
     RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(300),
     AUTH_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(30),
     LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error', 'silent']).default('info'),
+    APP_BASE_URL: z.string().url().optional(),
+    CALENDAR_STORAGE_DIR: z.string().min(1).default('storage/calendars'),
   })
   .superRefine((value, context) => {
     if (value.JWT_ACCESS_SECRET === value.JWT_REFRESH_SECRET) {
@@ -54,6 +56,7 @@ if (!parsed.success) {
 
 export const env = Object.freeze({
   ...parsed.data,
+  APP_BASE_URL: parsed.data.APP_BASE_URL ?? `http://localhost:${parsed.data.PORT}`,
   CORS_ORIGINS: parsed.data.CORS_ORIGINS.split(',')
     .map((origin) => origin.trim())
     .filter(Boolean),
